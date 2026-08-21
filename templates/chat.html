@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AI Chat | AI Study Assistant</title>
+
+<link rel="stylesheet"
+href="{{ url_for('static', filename='css/style.css') }}">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+</head>
+
+<body>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<header class="dashboard-header">
+
+<h2> 🎓 AI Study Assistant</h2>
+
+<nav class="navbar">
+
+
+    <ul class="nav-links">
+
+        <li><a href="/dashboard">🏠 Dashboard</a></li>
+
+        <li><a href="/notes">📝 Notes</a></li>
+
+        <li><a href="/flashcards">🧠 Flashcards</a></li>
+
+        <li><a href="/quiz">❓ Quiz</a></li>
+
+        <li><a href="/chat">🤖 AI Chat</a></li>
+
+        <li><a href="/planner">📅 Planner</a></li>
+
+        <li><a href="/chat_history">📜 History</a></li>
+        <button onclick="toggleDarkMode()" id="darkBtn">🌙 Dark Mode</button>
+
+
+    </ul>
+
+</nav>
+
+</header>
+
+<section class="chat-page">
+
+<h1>🤖 AI Chat Assistant</h1>
+
+<p>Ask any study related question.</p>
+
+<div class="chat-box">
+
+<div id="chatMessages" class="chat-messages">
+
+<div class="bot-message">
+
+👋 Hello! I am your AI Study Assistant.
+
+</div>
+
+</div>
+
+<div class="chat-input">
+
+<input
+type="text"
+id="userMessage"
+placeholder="Ask anything...">
+
+<button onclick="askAI()">
+
+🚀 Ask AI
+
+</button>
+
+</div>
+
+</div>
+
+</section>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+
+</html>

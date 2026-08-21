@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Planner | AI Study Assistant</title>
+
+<link rel="stylesheet"
+href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<header class="dashboard-header">
+
+    <h2>🎓 AI Study Assistant</h2>
+
+ <nav class="navbar">
+    <div class="menu-toggle" id="menu-toggle">
+        ☰
+    </div>
+    <ul class="nav-links">
+
+        <li><a href="/dashboard">🏠 Dashboard</a></li>
+
+          <li><a href="/chat">🤖 AI Chat</a></li>
+
+
+        <li><a href="/notes">📝 Notes</a></li>
+
+        <li><a href="/flashcards">🧠 Flashcards</a></li>
+
+        <li><a href="/quiz">❓ Quiz</a></li>
+
+        <li><a href="/planner">📅 Planner</a></li>
+        <button onclick="toggleDarkMode()" id="darkBtn">🌙 Dark Mode</button>
+
+    </ul>
+
+</nav>
+
+</header>
+
+<div class="planner-container">
+
+<h1>📅 Study Planner</h1>
+
+<form action="/add_task" method="POST" class="planner-form">
+
+<input
+type="text"
+name="task"
+placeholder="Enter Study Task"
+required>
+
+<input
+type="date"
+name="due_date"
+required>
+
+<button type="submit">
+
+➕ Add Task
+
+</button>
+
+</form>
+
+<div class="task-list">
+
+{% for task in tasks %}
+
+<div class="task-card">
+
+<h3>{{ task[1] }}</h3>
+
+<p>📅 {{ task[2] }}</p>
+
+<a href="/delete_task/{{ task[0] }}"
+class="delete-btn">
+
+Delete
+
+</a>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+</body>
+
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Flashcards</title>
+
+<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<header class="dashboard-header">
+
+ <h2>🎓 AI Study Assistant</h2>
+
+<nav class="navbar">
+<div class="menu-toggle" id="menu-toggle">
+        ☰
+    </div>
+    <ul class="nav-links">
+
+        <li><a href="/dashboard">🏠 Dashboard</a></li>
+          <li><a href="/chat">🤖 AI Chat</a></li>
+
+
+        <li><a href="/notes">📝 Notes</a></li>
+
+        <li><a href="/flashcards">🧠 Flashcards</a></li>
+
+        <li><a href="/quiz">❓ Quiz</a></li>
+
+        <li><a href="/planner">📅 Planner</a></li>
+        <button onclick="toggleDarkMode()" id="darkBtn">🌙 Dark Mode</button>
+
+    </ul>
+
+</nav>
+
+</header>
+
+<div class="flashcards-container">
+
+<h1>🧠 Study Flashcards</h1>
+
+<form action="/add_flashcard" method="POST" class="flashcard-form">
+
+<input
+type="text"
+name="question"
+placeholder="Enter Question"
+required>
+
+<textarea
+name="answer"
+placeholder="Enter Answer"
+required></textarea>
+
+<button type="submit">
+
+➕ Save Flashcard
+
+</button>
+
+</form>
+
+<div class="flashcard-list">
+
+{% for card in cards %}
+
+<div class="flashcard">
+
+<div class="card-inner">
+
+<div class="card-front">
+
+<h3>{{ card[1] }}</h3>
+
+<button
+type="button"
+class="show-btn"
+onclick="showAnswer(this)">
+
+Show Answer
+
+</button>
+
+</div>
+
+<div class="card-back">
+
+<h3>Answer</h3>
+
+<p>{{ card[2] }}</p>
+
+<button
+type="button"
+class="show-btn"
+onclick="showQuestion(this)">
+
+Back
+
+</button>
+
+<br><br>
+
+<a
+href="/delete_flashcard/{{ card[0] }}"
+class="delete-btn">
+
+Delete
+
+</a>
+
+</div>
+
+</div>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+</div>
+
+<script>
+
+function showAnswer(btn){
+
+let flashcard = btn.closest(".flashcard");
+
+flashcard.classList.add("flip");
+
+}
+
+function showQuestion(btn){
+
+let flashcard = btn.closest(".flashcard");
+
+flashcard.classList.remove("flip");
+
+}
+
+</script>
+
+</body>
+
+</html>

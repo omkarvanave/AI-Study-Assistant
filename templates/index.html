@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Study Assistant</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<header>
+
+<nav class="navbar">
+
+<div class="logo">
+
+ 🎓 AI Study Assistant
+
+
+</div>
+
+<ul class="nav-links">
+
+<li><a href="/">Home</a></li>
+
+<li><a href="/login">Login</a></li>
+
+
+</ul>
+
+</nav>
+
+</header>
+
+<section class="hero">
+
+<div class="hero-text">
+
+<h1>Learn Smarter with Artificial Intelligence</h1>
+
+<p>
+
+Generate Notes, Practice Quiz, Chat with AI,
+Create Study Planner and Revise with Flashcards.
+
+</p>
+
+<a href="/login" class="btn">
+
+Get Started
+
+</a>
+
+</section>
+<img src="{{ url_for('static',filename='images/image.png')}}"class="img">
+
+<section class="features">
+
+<h2>Our Features</h2>
+
+<div class="cards">
+
+<div class="card">
+
+<h3>📖 AI Notes</h3>
+
+<p>Generate smart study notes instantly.</p>
+
+</div>
+
+<div class="card">
+
+<h3>❓ AI Quiz</h3>
+
+<p>Create quizzes for any topic.</p>
+
+</div>
+
+<div class="card">
+
+<h3>💬 AI Chat</h3>
+
+<p>Ask doubts anytime.</p>
+
+</div>
+
+<div class="card">
+
+<h3>📅 Planner</h3>
+
+<p>Plan your daily study schedule.</p>
+
+</div>
+
+<div class="card">
+
+<h3>📝 Flashcards</h3>
+
+<p>Quick revision with flashcards.</p>
+
+</div>
+
+</div>
+
+</section>
+
+<footer>
+
+<p>
+
+❤️‍🩹 2026 AI Study Assistant | Flask Project
+
+</p>
+
+</footer>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+
+</html>

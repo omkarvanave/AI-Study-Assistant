@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Chat History</title>
+
+<link rel="stylesheet"
+href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+<body>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<header class="dashboard-header">
+
+<h2>🎓 AI Study Assistant</h2>
+
+<nav>
+
+<a href="/dashboard">🏠Dashboard</a>
+
+<a href="/chat">🤖AI Chat</a>
+<button onclick="toggleDarkMode()" id="darkBtn">🌙 Dark Mode</button>
+
+</nav>
+
+</header>
+
+<div class="history-container">
+
+<h1>📜 Chat History</h1>
+
+{% for chat in chats %}
+
+<div class="history-card">
+
+<h3>👤 Question</h3>
+
+<p>{{ chat[1] }}</p>
+
+<h3>🤖 Answer</h3>
+
+<p>{{ chat[2] }}</p>
+
+<a href="/delete_chat/{{ chat[0] }}"
+class="delete-btn">
+
+Delete
+
+</a>
+
+</div>
+
+{% endfor %}
+
+</div>
+
+</body>
+
+</html>

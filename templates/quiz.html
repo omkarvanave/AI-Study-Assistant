@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz | AI Study Assistant</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<header class="dashboard-header">
+
+    <h2>🎓 AI Study Assistant</h2>
+
+    <nav class="navbar">
+    <div class="menu-toggle" id="menu-toggle">
+        ☰
+    </div>    
+    <ul class="nav-links">
+
+        <li><a href="/dashboard">🏠 Dashboard</a></li>
+
+        <li><a href="/chat">🤖 AI Chat</a></li>
+
+
+        <li><a href="/notes">📝 Notes</a></li>
+
+        <li><a href="/flashcards">🧠 Flashcards</a></li>
+
+        <li><a href="/quiz">❓ Quiz</a></li>
+
+        <li><a href="/planner">📅 Planner</a></li>
+        <button onclick="toggleDarkMode()" id="darkBtn">🌙 Dark Mode</button>
+
+        
+
+    </ul>
+
+</nav>
+
+</header>
+
+<section class="quiz-page">
+
+<h1>❓ AI Quiz</h1>
+
+<p>Answer all 10 questions and click Submit.</p>
+
+<div class="quiz-box">
+
+<h3>1. HTML stands for?</h3>
+
+<label><input type="radio" name="q1" value="correct"> Hyper Text Markup Language</label><br>
+<label><input type="radio" name="q1"> High Text Machine Language</label><br>
+<label><input type="radio" name="q1"> Hyper Transfer Markup Language</label><br><br>
+
+
+<h3>2. CSS is used for?</h3>
+
+<label><input type="radio" name="q2"> Database</label><br>
+<label><input type="radio" name="q2" value="correct"> Styling Web Pages</label><br>
+<label><input type="radio" name="q2"> Programming</label><br><br>
+
+
+<h3>3. JavaScript is used for?</h3>
+
+<label><input type="radio" name="q3"> Database</label><br>
+<label><input type="radio" name="q3" value="correct"> Web Interactivity</label><br>
+<label><input type="radio" name="q3"> Designing</label><br><br>
+
+
+<h3>4. Which HTML tag creates Paragraph?</h3>
+
+<label><input type="radio" name="q4" value="correct">&lt;p&gt;</label><br>
+<label><input type="radio" name="q4">&lt;div&gt;</label><br>
+<label><input type="radio" name="q4">&lt;h1&gt;</label><br><br>
+
+
+<h3>5. Which symbol is used for ID in CSS?</h3>
+
+<label><input type="radio" name="q5">.</label><br>
+<label><input type="radio" name="q5" value="correct">#</label><br>
+<label><input type="radio" name="q5">*</label><br><br>
+
+
+<h3>6. Which function prints in Console?</h3>
+
+<label><input type="radio" name="q6">print()</label><br>
+<label><input type="radio" name="q6" value="correct">console.log()</label><br>
+<label><input type="radio" name="q6">write()</label><br><br>
+
+
+<h3>7. HTML Image Tag?</h3>
+
+<label><input type="radio" name="q7">&lt;image&gt;</label><br>
+<label><input type="radio" name="q7" value="correct">&lt;img&gt;</label><br>
+<label><input type="radio" name="q7">&lt;pic&gt;</label><br><br>
+
+
+<h3>8. CSS property for Text Color?</h3>
+
+<label><input type="radio" name="q8">background</label><br>
+<label><input type="radio" name="q8" value="correct">color</label><br>
+<label><input type="radio" name="q8">font-size</label><br><br>
+
+
+<h3>9. JavaScript file extension?</h3>
+
+<label><input type="radio" name="q9">.java</label><br>
+<label><input type="radio" name="q9">.html</label><br>
+<label><input type="radio" name="q9" value="correct">.js</label><br><br>
+
+
+<h3>10. JavaScript developed by?</h3>
+
+<label><input type="radio" name="q10">Google</label><br>
+<label><input type="radio" name="q10">Microsoft</label><br>
+<label><input type="radio" name="q10" value="correct">Netscape</label><br><br>
+
+<button onclick="checkQuiz()">
+Submit Quiz
+</button>
+
+<div id="quizResult"></div>
+
+</div>
+
+</section>
+
+<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+</body>
+</html>
