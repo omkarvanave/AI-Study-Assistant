@@ -10,7 +10,8 @@
 }
 
 body{
-    background:rgb(169, 168, 168);
+    background:gray
+    (169, 168, 168);
     color:#333;
 }
 
@@ -999,7 +1000,7 @@ margin-bottom:15px;
 .quiz-page p{
 
     text-align:center;
-    color:#ca6aa5;
+    color:#ba3c89;
     margin-bottom:30px;
 
 }

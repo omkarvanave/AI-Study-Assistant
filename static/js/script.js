@@ -1,57 +1,73 @@
-// =========================
-// AI Study Assistant
-// script.js
-// =========================
-
 // ==========================
 // Notes Animation
 // ==========================
 
-document.addEventListener("DOMContentLoaded",()=>{
+document.addEventListener("DOMContentLoaded", () => {
 
-let cards=document.querySelectorAll(".note-card");
+    let cards = document.querySelectorAll(".note-card");
 
-cards.forEach((card,index)=>{
+    cards.forEach((card, index) => {
 
-card.style.opacity="0";
+        card.style.opacity = "0";
+        card.style.transform = "translateY(30px)";
 
-card.style.transform="translateY(30px)";
+        setTimeout(() => {
 
-setTimeout(()=>{
+            card.style.transition = ".5s";
+            card.style.opacity = "1";
+            card.style.transform = "translateY(0)";
 
-card.style.transition=".5s";
+        }, index * 150);
 
-card.style.opacity="1";
-
-card.style.transform="translateY(0)";
-
-},index*150);
-
-});
+    });
 
 });
+
+
+// ==========================
+// Download Notes
+// ==========================
+
 function downloadNotes() {
-    const notes = document.getElementById("aiNotes").innerText;
 
-    const blob = new Blob([notes], { type: "text/plain" });
-    const url = window.URL.createObjectURL(blob);
+    const notesElement = document.getElementById("aiNotes");
+
+    if (!notesElement) {
+        return;
+    }
+
+    const notes = notesElement.innerText;
+
+    const blob = new Blob([notes], {
+        type: "text/plain"
+    });
+
+    const url = URL.createObjectURL(blob);
 
     const a = document.createElement("a");
+
     a.href = url;
     a.download = "AI_Notes.txt";
-    a.click();
 
-    window.URL.revokeObjectURL(url);
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+
+    URL.revokeObjectURL(url);
 }
-// ===========================
+
+
+// ==========================
 // QUIZ
-// ===========================
+// ==========================
+
 function checkQuiz() {
 
     let score = 0;
     let wrongAnswers = [];
 
     const correctAnswers = {
+
         1: "Hyper Text Markup Language",
         2: "Styling Web Pages",
         3: "Web Interactivity",
@@ -62,289 +78,610 @@ function checkQuiz() {
         8: "color",
         9: ".js",
         10: "Netscape"
+
     };
+
 
     for (let i = 1; i <= 10; i++) {
 
-        let answer = document.querySelector(`input[name="q${i}"]:checked`);
+        let answer = document.querySelector(
+            `input[name="q${i}"]:checked`
+        );
 
-        if (answer && answer.value == "correct") {
+        if (answer && answer.value === "correct") {
+
             score++;
+
         } else {
+
             wrongAnswers.push(`
-            <p style="color:red">
-            Question ${i}<br>
-            Correct Answer : ${correctAnswers[i]}
-            </p>`);
+                <p style="color:red">
+                    Question ${i}<br>
+                    Correct Answer : ${correctAnswers[i]}
+                </p>
+            `);
+
         }
+
     }
+
 
     let percentage = (score / 10) * 100;
 
     let result = document.getElementById("quizResult");
 
+    if (!result) {
+        return;
+    }
+
+
     result.innerHTML = `
+
         <h2>Score : ${score}/10</h2>
+
         <h3>${percentage}%</h3>
+
         ${wrongAnswers.join("")}
+
     `;
+
 
     result.scrollIntoView({
         behavior: "smooth"
     });
 
-    // DATABASE SAVE
+
+    // ==========================
+    // SAVE QUIZ
+    // ==========================
+
     fetch("/save_quiz", {
+
         method: "POST",
+
         headers: {
-            "Content-Type": "application/x-www-form-urlencoded"
+            "Content-Type":
+            "application/x-www-form-urlencoded"
         },
-        body: `score=${score}&total=10&percentage=${percentage}`
+
+        body:
+        `score=${score}&total=10&percentage=${percentage}`
+
     })
-    .then(res => res.json())
-    .then(data => console.log(data))
-    .catch(err => console.log(err));
+
+    .then(response => {
+
+        if (!response.ok) {
+            throw new Error("Quiz save failed");
+        }
+
+        return response.json();
+
+    })
+
+    .then(data => {
+
+        console.log("Quiz saved:", data);
+
+    })
+
+    .catch(error => {
+
+        console.error("Quiz Error:", error);
+
+    });
+
 }
-// =========================
-// AI Chat (Frontend Demo)
-// =========================
+
+
+// ==========================
+// AI CHAT
+// ==========================
+
+let aiRequestRunning = false;
+
 
 async function askAI() {
 
-    let input = document.getElementById("userMessage");
+    const input = document.getElementById("userMessage");
+    const chat = document.getElementById("chatMessages");
 
-    let question = input.value.trim();
+    if (!input || !chat) {
+        return;
+    }
 
-    if(question==""){
+
+    // Prevent duplicate requests
+    if (aiRequestRunning) {
+        return;
+    }
+
+
+    const question = input.value.trim();
+
+
+    if (question === "") {
 
         alert("Please enter your question.");
 
         return;
+    }
+
+
+    // ==========================
+    // USER MESSAGE
+    // ==========================
+
+    chat.innerHTML += `
+
+        <div class="user-message">
+
+            <b>👤 You</b><br>
+
+            ${escapeHTML(question)}
+
+        </div>
+
+    `;
+
+
+    // ==========================
+    // LOADING
+    // ==========================
+
+    const loading = document.createElement("div");
+
+    loading.className = "bot-message";
+    loading.id = "ai-loading";
+
+    loading.innerHTML = `
+        <b>🤖 AI</b><br>
+        AI is typing...
+    `;
+
+    chat.appendChild(loading);
+
+    chat.scrollTop = chat.scrollHeight;
+
+
+    // Clear input immediately
+    input.value = "";
+
+
+    // Disable duplicate request
+    aiRequestRunning = true;
+
+
+    try {
+
+        const response = await fetch("/ask", {
+
+            method: "POST",
+
+            headers: {
+                "Content-Type":
+                "application/x-www-form-urlencoded"
+            },
+
+            body:
+            `question=${encodeURIComponent(question)}`
+
+        });
+
+
+        // Check server response
+        if (!response.ok) {
+
+            throw new Error(
+                "Server Error: " + response.status
+            );
+
+        }
+
+
+        const data = await response.json();
+
+
+        // Remove loading
+        if (loading) {
+            loading.remove();
+        }
+
+
+        // ==========================
+        // AI RESPONSE
+        // ==========================
+
+        const aiMessage = document.createElement("div");
+
+        aiMessage.className = "bot-message";
+
+        aiMessage.innerHTML = `
+
+            <b>🤖 AI</b><br>
+
+            ${formatAIResponse(data.answer)}
+
+        `;
+
+        chat.appendChild(aiMessage);
+
+        chat.scrollTop = chat.scrollHeight;
+
+
+    } catch (error) {
+
+        console.error("AI Error:", error);
+
+
+        if (loading) {
+            loading.remove();
+        }
+
+
+        const errorMessage = document.createElement("div");
+
+        errorMessage.className = "bot-message";
+
+        errorMessage.innerHTML = `
+
+            <b>🤖 AI</b><br>
+
+            ⚠️ Unable to get AI response.
+            Please try again.
+
+        `;
+
+        chat.appendChild(errorMessage);
+
+        chat.scrollTop = chat.scrollHeight;
+
+
+    } finally {
+
+        // Allow next question
+        aiRequestRunning = false;
 
     }
 
-    let chat=document.getElementById("chatMessages");
+}
 
-    // User Message
 
-    chat.innerHTML += `
+// ==========================
+// SAFE HTML
+// ==========================
 
-    <div class="user-message">
+function escapeHTML(text) {
 
-    <b>👤 You</b><br>
+    const div = document.createElement("div");
 
-    ${question}
+    div.textContent = text;
 
-    </div>
-
-    `;
-
-    // Loading
-
-    chat.innerHTML += `
-
-    <div class="bot-message" id="loading">
-
-    🤖 AI is typing...
-
-    </div>
-
-    `;
-
-    chat.scrollTop=chat.scrollHeight;
-
-    input.value="";
-
-    const response=await fetch("/ask",{
-
-        method:"POST",
-
-        headers:{
-            "Content-Type":"application/x-www-form-urlencoded"
-        },
-
-        body:`question=${encodeURIComponent(question)}`
-
-    });
-
-    const data=await response.json();
-
-    document.getElementById("loading").remove();
-
-    chat.innerHTML += `
-
-    <div class="bot-message">
-
-    <b>🤖 AI</b><br>
-
-    ${data.answer}
-
-    </div>
-
-    `;
-
-    chat.scrollTop=chat.scrollHeight;
+    return div.innerHTML;
 
 }
+
+
+// ==========================
+// AI RESPONSE FORMAT
+// ==========================
+
+function formatAIResponse(text) {
+
+    if (!text) {
+
+        return "⚠️ No response received.";
+
+    }
+
+    return escapeHTML(text)
+        .replace(/\n/g, "<br>");
+
+}
+
+
+// ==========================
+// ENTER KEY FOR AI CHAT
+// ==========================
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    const userMessage =
+        document.getElementById("userMessage");
+
+
+    if (userMessage) {
+
+        userMessage.addEventListener(
+            "keydown",
+            function (e) {
+
+                if (e.key === "Enter") {
+
+                    e.preventDefault();
+
+                    askAI();
+
+                }
+
+            }
+        );
+
+    }
+
+});
+
+
+// ==========================
+// Download Chat
+// ==========================
 
 function downloadChat() {
 
-    let chat = document.getElementById("chatHistory").innerText;
+    const chatElement =
+        document.getElementById("chatHistory");
 
-    let blob = new Blob([chat], { type: "text/plain" });
-
-    let url = window.URL.createObjectURL(blob);
-
-    let a = document.createElement("a");
-    a.href = url;
-    a.download = "Chat_History.txt";
-    a.click();
-
-    window.URL.revokeObjectURL(url);
-}
-
-// =========================
-// Study Planner
-// =========================
-
-function addTask(){
-
-    let input=document.getElementById("taskInput");
-
-    let task=input.value.trim();
-
-    if(task===""){
-        alert("Please enter a task.");
+    if (!chatElement) {
         return;
     }
 
-    let li=document.createElement("li");
 
-    li.innerHTML=`
-        ${task}
-        <button onclick="this.parentElement.remove()">
-            ❌
-        </button>
-    `;
+    const chat = chatElement.innerText;
 
-    document.getElementById("taskList").appendChild(li);
 
-    input.value="";
+    const blob = new Blob([chat], {
+        type: "text/plain"
+    });
+
+
+    const url = URL.createObjectURL(blob);
+
+
+    const a = document.createElement("a");
+
+    a.href = url;
+    a.download = "Chat_History.txt";
+
+    document.body.appendChild(a);
+
+    a.click();
+
+    a.remove();
+
+
+    URL.revokeObjectURL(url);
 
 }
 
 
-function flipCard(card){
+// ==========================
+// Study Planner
+// ==========================
 
-    let answer = card.querySelector(".answer");
+function addTask() {
 
-    if(answer.style.display === "block"){
+    const input =
+        document.getElementById("taskInput");
+
+    const taskList =
+        document.getElementById("taskList");
+
+
+    if (!input || !taskList) {
+        return;
+    }
+
+
+    const task = input.value.trim();
+
+
+    if (task === "") {
+
+        alert("Please enter a task.");
+
+        return;
+    }
+
+
+    const li = document.createElement("li");
+
+
+    li.innerHTML = `
+
+        ${escapeHTML(task)}
+
+        <button
+            type="button"
+            onclick="this.parentElement.remove()">
+
+            ❌
+
+        </button>
+
+    `;
+
+
+    taskList.appendChild(li);
+
+
+    input.value = "";
+
+}
+
+
+// ==========================
+// Flashcards
+// ==========================
+
+function flipCard(card) {
+
+    if (!card) {
+        return;
+    }
+
+
+    const answer =
+        card.querySelector(".answer");
+
+
+    if (!answer) {
+        return;
+    }
+
+
+    if (answer.style.display === "block") {
 
         answer.style.display = "none";
+
         card.classList.remove("active");
 
-    }else{
+    } else {
 
         answer.style.display = "block";
+
         card.classList.add("active");
 
     }
 
 }
 
-async function askAI(){
 
-    let question = document.getElementById("userMessage").value;
+// ==========================
+// Navigation Active Link
+// ==========================
 
-    const response = await fetch("/ask",{
+document.addEventListener("DOMContentLoaded", () => {
 
-        method:"POST",
+    const links =
+        document.querySelectorAll(".nav-links a");
 
-        headers:{
-            "Content-Type":"application/x-www-form-urlencoded"
-        },
 
-        body:`question=${encodeURIComponent(question)}`
+    links.forEach(link => {
+
+        if (link.href === window.location.href) {
+
+            link.classList.add("active");
+
+        }
 
     });
 
-    const data = await response.json();
+});
 
-    document.getElementById("chatMessages").innerHTML += `
 
-    <div class="user-message">
-    <b>You:</b> ${question}
-    </div>
+// ==========================
+// Dark Mode
+// ==========================
 
-    <div class="bot-message">
-    <b>AI:</b> ${data.answer}
-    </div>
+function toggleDarkMode() {
 
-    `;
+    document.body.classList.toggle("dark-mode");
+
+
+    const darkBtn =
+        document.getElementById("darkBtn");
+
+
+    if (
+        document.body.classList.contains(
+            "dark-mode"
+        )
+    ) {
+
+        localStorage.setItem(
+            "theme",
+            "dark"
+        );
+
+
+        if (darkBtn) {
+
+            darkBtn.innerHTML =
+                "☀️ Light Mode";
+
+        }
+
+
+    } else {
+
+        localStorage.setItem(
+            "theme",
+            "light"
+        );
+
+
+        if (darkBtn) {
+
+            darkBtn.innerHTML =
+                "🌙 Dark Mode";
+
+        }
+
+    }
+
 }
-document.getElementById("userMessage").addEventListener("keypress",function(e){
 
-    if(e.key==="Enter"){
 
-        e.preventDefault();
+// ==========================
+// Load Saved Theme
+// ==========================
 
-        askAI();
+window.addEventListener("load", () => {
+
+    const theme =
+        localStorage.getItem("theme");
+
+
+    const darkBtn =
+        document.getElementById("darkBtn");
+
+
+    if (theme === "dark") {
+
+        document.body.classList.add(
+            "dark-mode"
+        );
+
+
+        if (darkBtn) {
+
+            darkBtn.innerHTML =
+                "☀️ Light Mode";
+
+        }
 
     }
 
 });
-const links = document.querySelectorAll(".nav-links a");
 
-links.forEach(link => {
 
-    if(link.href === window.location.href){
+// ==========================
+// MOBILE MENU
+// ==========================
 
-        link.classList.add("active");
+document.addEventListener("DOMContentLoaded", () => {
+
+    const menuToggle =
+        document.getElementById("menu-toggle");
+
+
+    const navLinks =
+        document.querySelector(".nav-links");
+
+
+    if (menuToggle && navLinks) {
+
+        menuToggle.addEventListener(
+            "click",
+            () => {
+
+                navLinks.classList.toggle(
+                    "active"
+                );
+
+            }
+        );
 
     }
-
-});
-function toggleDarkMode(){
-
-document.body.classList.toggle("dark-mode");
-
-if(document.body.classList.contains("dark-mode")){
-
-localStorage.setItem("theme","dark");
-
-document.getElementById("darkBtn").innerHTML="☀️ Light Mode";
-
-}
-
-else{
-
-localStorage.setItem("theme","light");
-
-document.getElementById("darkBtn").innerHTML="🌙 Dark Mode";
-
-}
-
-}
-
-window.onload=function(){
-
-let theme=localStorage.getItem("theme");
-
-if(theme==="dark"){
-
-document.body.classList.add("dark-mode");
-
-document.getElementById("darkBtn").innerHTML="☀️ Light Mode";
-
-}
-
-}
-const menuToggle=document.getElementById("menu-toggle");
-
-const navLinks=document.getElementById("nav-links");
-
-menuToggle.addEventListener("click",()=>{
-
-navLinks.classList.toggle("active");
 
 });
