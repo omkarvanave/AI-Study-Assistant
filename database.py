@@ -26,7 +26,30 @@ CREATE TABLE IF NOT EXISTS planner(
     due_date TEXT
 )
 """)
+# ============================================================
+# PLANNER STATUS MIGRATION
+# ============================================================
 
+try:
+    cursor.execute("PRAGMA table_info(planner)")
+    planner_columns = [row[1] for row in cursor.fetchall()]
+
+    if "status" not in planner_columns:
+        cursor.execute("""
+            ALTER TABLE planner
+            ADD COLUMN status TEXT NOT NULL DEFAULT 'Pending'
+        """)
+
+        conn.commit()
+
+        print("✅ Planner status column added successfully.")
+
+    else:
+        print("✅ Planner status column already exists.")
+
+except Exception as e:
+    conn.rollback()
+    print("❌ PLANNER MIGRATION ERROR:", e)
 # ==========================
 # Notes
 # ==========================

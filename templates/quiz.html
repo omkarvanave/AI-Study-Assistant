@@ -1,136 +1,2786 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Quiz | AI Study Assistant</title>
 
-    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+          rel="stylesheet">
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+            background: #f4f7fb;
+            color: #222;
+        }
+
+        /* =========================
+           HEADER
+        ========================= */
+
+        .dashboard-header {
+            background: #2250b4;
+            color: white;
+            padding: 15px 6%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .dashboard-header h2 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .navbar {
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0;
+            padding: 0;
+        }
+
+        .nav-links li {
+            display: inline-block;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            padding: 9px 12px;
+            border-radius: 7px;
+            font-size: 14px;
+            transition: .3s;
+        }
+
+        .nav-links a:hover {
+            background: #2563eb;
+        }
+
+        #darkBtn {
+            border: none;
+            padding: 9px 14px;
+            border-radius: 8px;
+            background: #2563eb;
+            color: white;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: 500;
+        }
+
+        .menu-toggle {
+            display: none;
+            font-size: 26px;
+            cursor: pointer;
+        }
+
+
+        /* =========================
+           QUIZ CONTAINER
+        ========================= */
+
+        .quiz-container {
+            width: 92%;
+            max-width: 1050px;
+            margin: 35px auto 70px;
+        }
+
+
+        /* =========================
+           QUIZ HEADER
+        ========================= */
+
+        .quiz-header {
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            padding: 35px 25px;
+            border-radius: 18px;
+            text-align: center;
+            margin-bottom: 30px;
+            box-shadow: 0 8px 25px rgba(0,0,0,.15);
+        }
+
+        .quiz-header h1 {
+            margin: 0 0 10px;
+            font-size: 32px;
+        }
+
+        .quiz-header p {
+            margin: 7px 0;
+        }
+
+
+        /* =========================
+           TOPIC SECTION
+        ========================= */
+
+        .topic-section {
+            background: white;
+            padding: 28px;
+            margin-bottom: 30px;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.08);
+        }
+
+        .topic-title {
+            margin-top: 0;
+            color: #2563eb;
+            font-size: 25px;
+            border-bottom: 2px solid #e5e7eb;
+            padding-bottom: 10px;
+        }
+
+        .topic-paragraph {
+            line-height: 1.8;
+            text-align: justify;
+            color: #555;
+            font-size: 15px;
+            margin-bottom: 25px;
+        }
+
+
+        /* =========================
+           QUESTIONS
+        ========================= */
+
+        .question {
+            background: #f8f9ff;
+            border-left: 5px solid #2563eb;
+            padding: 20px;
+            margin: 18px 0;
+            border-radius: 12px;
+        }
+
+        .question h3 {
+            margin: 0 0 15px;
+            font-size: 16px;
+            color: #222;
+        }
+
+        .option {
+            display: block;
+            background: white;
+            border: 1px solid #ddd;
+            padding: 11px 13px;
+            margin: 9px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: .25s;
+        }
+
+        .option:hover {
+            background: #eef2ff;
+            border-color: #2563eb;
+            transform: translateX(3px);
+        }
+
+        .option input {
+            margin-right: 8px;
+            cursor: pointer;
+        }
+
+
+        /* =========================
+           SUBMIT
+        ========================= */
+
+        .submit-box {
+            text-align: center;
+            margin: 40px 0;
+        }
+
+        .submit-btn {
+            border: none;
+            background: linear-gradient(135deg, #2563eb, #7c3aed);
+            color: white;
+            padding: 15px 40px;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: .3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(37,99,235,.3);
+        }
+
+
+        /* =========================
+           RESULT
+        ========================= */
+
+        .result-box {
+            display: none;
+            background: rgb(203, 190, 190);
+            padding: 30px;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.08);
+            margin-top: 30px;
+        }
+
+        .result-box h2 {
+            text-align: center;
+            color: #2563eb;
+            margin-top: 0;
+        }
+
+        .score {
+            text-align: center;
+            font-size: 30px;
+            font-weight: 700;
+            margin: 15px 0;
+        }
+
+        .percentage {
+            text-align: center;
+            font-size: 21px;
+            margin-bottom: 25px;
+        }
+
+        .result-message {
+            text-align: center;
+            font-size: 17px;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+        .wrong-answer {
+            background: #9a4848;
+            border-left: 5px solid #e74c3c;
+            padding: 16px;
+            margin: 12px 0;
+            border-radius: 9px;
+        }
+
+        .wrong-answer strong {
+            color: #c0392b;
+        }
+
+        .correct-answer {
+            color: #16803c;
+            font-weight: 600;
+        }
+
+        .unanswered {
+            background: #d18425;
+            border-left: 5px solid #f59e0b;
+            padding: 16px;
+            margin: 12px 0;
+            border-radius: 9px;
+        }
+
+
+        /* =========================
+           DARK MODE
+        ========================= */
+
+        body.dark-mode {
+            background: #111827;
+            color: white;
+        }
+
+        body.dark-mode .topic-section,
+        body.dark-mode .result-box {
+            background: #1f2937;
+            color: white;
+        }
+
+        body.dark-mode .topic-paragraph {
+            color: #d1d5db;
+        }
+
+        body.dark-mode .topic-title {
+            color: #60a5fa;
+            border-color: #374151;
+        }
+
+        body.dark-mode .question {
+            background: #111827;
+        }
+
+        body.dark-mode .question h3 {
+            color: white;
+        }
+
+        body.dark-mode .option {
+            background: #1f2937;
+            color: white;
+            border-color: #4b5563;
+        }
+
+        body.dark-mode .option:hover {
+            background: #374151;
+        }
+
+        body.dark-mode .result-box h2 {
+            color: #60a5fa;
+        }
+
+
+        /* =========================
+           MOBILE
+        ========================= */
+
+        @media (max-width: 850px) {
+
+            .dashboard-header {
+                padding: 14px 5%;
+            }
+
+            .menu-toggle {
+                display: block;
+            }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: 65px;
+                right: 5%;
+                width: 230px;
+                background: #111827;
+                padding: 15px;
+                border-radius: 12px;
+                flex-direction: column;
+                align-items: stretch;
+                box-shadow: 0 8px 20px rgba(0,0,0,.3);
+            }
+
+            .nav-links.active {
+                display: flex;
+            }
+
+            .nav-links li {
+                display: block;
+            }
+
+            .nav-links a {
+                display: block;
+            }
+
+            #darkBtn {
+                width: 100%;
+                margin-top: 5px;
+            }
+
+            .quiz-container {
+                width: 94%;
+                margin-top: 20px;
+            }
+
+            .quiz-header {
+                padding: 25px 15px;
+            }
+
+            .quiz-header h1 {
+                font-size: 25px;
+            }
+
+            .topic-section {
+                padding: 18px;
+            }
+
+            .topic-title {
+                font-size: 21px;
+            }
+
+            .topic-paragraph {
+                text-align: left;
+                font-size: 14px;
+            }
+
+            .question {
+                padding: 15px;
+            }
+
+        }
+
+    </style>
+
 </head>
 
+
 <body>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+
+<!-- =========================
+     HEADER
+========================= -->
+
 <header class="dashboard-header">
 
     <h2>🎓 AI Study Assistant</h2>
 
     <nav class="navbar">
-    <div class="menu-toggle" id="menu-toggle">
-        ☰
-    </div>    
-    <ul class="nav-links">
 
-        <li><a href="/dashboard">🏠 Dashboard</a></li>
+        <div class="menu-toggle" id="menu-toggle">
+            ☰
+        </div>
 
-        <li><a href="/chat">🤖 AI Chat</a></li>
+        <ul class="nav-links">
+
+            <li>
+                <a href="/dashboard">🏠 Dashboard</a>
+            </li>
+
+            <li>
+                <a href="/chat">🤖 AI Chat</a>
+            </li>
+
+            <li>
+                <a href="/notes">📝 Notes</a>
+            </li>
+
+            <li>
+                <a href="/quiz">❓ Quiz</a>
+            </li>
+
+            <li>
+                <a href="/planner">📅 Planner</a>
+            </li>
+            <li>
+                <a href="/flashcards">🧠 Flashcards</a>
+            </li>
 
 
-        <li><a href="/notes">📝 Notes</a></li>
+            <li>
+                <button
+                    type="button"
+                    onclick="toggleDarkMode()"
+                    id="darkBtn">
 
-        <li><a href="/flashcards">🧠 Flashcards</a></li>
+                    🌙 Dark Mode
 
-        <li><a href="/quiz">❓ Quiz</a></li>
+                </button>
+            </li>
 
-        <li><a href="/planner">📅 Planner</a></li>
-        <button onclick="toggleDarkMode()" id="darkBtn">🌙 Dark Mode</button>
+        </ul>
 
-        
-
-    </ul>
-
-</nav>
+    </nav>
 
 </header>
 
-<section class="quiz-page">
 
-<h1>❓ AI Quiz</h1>
+<!-- =========================
+     QUIZ
+========================= -->
 
-<p>Answer all 10 questions and click Submit.</p>
-
-<div class="quiz-box">
-
-<h3>1. HTML stands for?</h3>
-
-<label><input type="radio" name="q1" value="correct"> Hyper Text Markup Language</label><br>
-<label><input type="radio" name="q1"> High Text Machine Language</label><br>
-<label><input type="radio" name="q1"> Hyper Transfer Markup Language</label><br><br>
+<div class="quiz-container">
 
 
-<h3>2. CSS is used for?</h3>
+    <div class="quiz-header">
 
-<label><input type="radio" name="q2"> Database</label><br>
-<label><input type="radio" name="q2" value="correct"> Styling Web Pages</label><br>
-<label><input type="radio" name="q2"> Programming</label><br><br>
+        <h1>📚 Programming & Web Technology Quiz</h1>
 
+        <p>
+            Read each topic paragraph carefully and answer
+            the five questions given below it.
+        </p>
 
-<h3>3. JavaScript is used for?</h3>
+        <p>
+            <strong>Total Questions: 50</strong>
+        </p>
 
-<label><input type="radio" name="q3"> Database</label><br>
-<label><input type="radio" name="q3" value="correct"> Web Interactivity</label><br>
-<label><input type="radio" name="q3"> Designing</label><br><br>
-
-
-<h3>4. Which HTML tag creates Paragraph?</h3>
-
-<label><input type="radio" name="q4" value="correct">&lt;p&gt;</label><br>
-<label><input type="radio" name="q4">&lt;div&gt;</label><br>
-<label><input type="radio" name="q4">&lt;h1&gt;</label><br><br>
+    </div>
 
 
-<h3>5. Which symbol is used for ID in CSS?</h3>
-
-<label><input type="radio" name="q5">.</label><br>
-<label><input type="radio" name="q5" value="correct">#</label><br>
-<label><input type="radio" name="q5">*</label><br><br>
+    <form id="quizForm">
 
 
-<h3>6. Which function prints in Console?</h3>
+        <!-- =====================================================
+             1. C
+        ====================================================== -->
 
-<label><input type="radio" name="q6">print()</label><br>
-<label><input type="radio" name="q6" value="correct">console.log()</label><br>
-<label><input type="radio" name="q6">write()</label><br><br>
+        <section class="topic-section">
 
+            <h2 class="topic-title">
+                1. C Programming
+            </h2>
 
-<h3>7. HTML Image Tag?</h3>
+            <p class="topic-paragraph">
 
-<label><input type="radio" name="q7">&lt;image&gt;</label><br>
-<label><input type="radio" name="q7" value="correct">&lt;img&gt;</label><br>
-<label><input type="radio" name="q7">&lt;pic&gt;</label><br><br>
+                C is a general-purpose procedural programming language
+                developed by Dennis Ritchie at Bell Labs. It is widely
+                used for system programming, operating systems, embedded
+                systems and programming education. C provides variables,
+                data types, operators, loops, arrays, functions, pointers
+                and structures. Programs written in C are generally
+                compiled before execution. The language gives programmers
+                relatively direct control over memory and system resources.
 
-
-<h3>8. CSS property for Text Color?</h3>
-
-<label><input type="radio" name="q8">background</label><br>
-<label><input type="radio" name="q8" value="correct">color</label><br>
-<label><input type="radio" name="q8">font-size</label><br><br>
-
-
-<h3>9. JavaScript file extension?</h3>
-
-<label><input type="radio" name="q9">.java</label><br>
-<label><input type="radio" name="q9">.html</label><br>
-<label><input type="radio" name="q9" value="correct">.js</label><br><br>
+            </p>
 
 
-<h3>10. JavaScript developed by?</h3>
+            <div class="question">
 
-<label><input type="radio" name="q10">Google</label><br>
-<label><input type="radio" name="q10">Microsoft</label><br>
-<label><input type="radio" name="q10" value="correct">Netscape</label><br><br>
+                <h3>1. Who developed C programming language?</h3>
 
-<button onclick="checkQuiz()">
-Submit Quiz
-</button>
+                <label class="option">
+                    <input type="radio" name="q1" value="a">
+                    James Gosling
+                </label>
 
-<div id="quizResult"></div>
+                <label class="option">
+                    <input type="radio" name="q1" value="b">
+                    Dennis Ritchie
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q1" value="c">
+                    Guido van Rossum
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q1" value="d">
+                    Bjarne Stroustrup
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>2. C is mainly known as which type of language?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q2" value="a">
+                    Procedural
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q2" value="b">
+                    Markup
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q2" value="c">
+                    Styling
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q2" value="d">
+                    Database
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>3. Which header file is commonly used for printf()?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q3" value="a">
+                    math.h
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q3" value="b">
+                    stdio.h
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q3" value="c">
+                    string.h
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q3" value="d">
+                    time.h
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>4. Which concept provides direct memory access in C?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q4" value="a">
+                    Pointers
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q4" value="b">
+                    Classes
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q4" value="c">
+                    Packages
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q4" value="d">
+                    Interfaces
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>5. Which function is commonly used to read formatted input in C?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q5" value="a">
+                    scanf()
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q5" value="b">
+                    print()
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q5" value="c">
+                    input()
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q5" value="d">
+                    readLine()
+                </label>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             2. C++
+        ====================================================== -->
+
+        <section class="topic-section">
+
+            <h2 class="topic-title">
+                2. C++ Programming
+            </h2>
+
+            <p class="topic-paragraph">
+
+                C++ is a general-purpose programming language developed
+                by Bjarne Stroustrup. It was designed as an extension
+                of the C language and supports procedural, object-oriented
+                and generic programming. C++ provides important concepts
+                such as classes, objects, inheritance, polymorphism,
+                constructors, templates and the Standard Template Library.
+                It is commonly used for software development, games,
+                system software and performance-oriented applications.
+
+            </p>
+
+
+            <div class="question">
+
+                <h3>6. Who developed C++?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q6" value="a">
+                    Bjarne Stroustrup
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q6" value="b">
+                    Dennis Ritchie
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q6" value="c">
+                    James Gosling
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q6" value="d">
+                    Brendan Eich
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>7. Which feature is strongly associated with C++?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q7" value="a">
+                    Classes and Objects
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q7" value="b">
+                    HTML Tags
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q7" value="c">
+                    SQL Tables
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q7" value="d">
+                    CSS Selectors
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>8. Which library is known as the C++ Standard Template Library?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q8" value="a">
+                    STL
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q8" value="b">
+                    DOM
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q8" value="c">
+                    BOM
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q8" value="d">
+                    JDBC
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>9. Which C++ concept allows one class to acquire properties of another?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q9" value="a">
+                    Inheritance
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q9" value="b">
+                    Compilation
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q9" value="c">
+                    Linking
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q9" value="d">
+                    Parsing
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>10. Which symbol is used for single-line comments in C++?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q10" value="a">
+                    //
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q10" value="b">
+                    ##
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q10" value="c">
+                    &lt;!-- --&gt;
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q10" value="d">
+                    **
+                </label>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             3. JAVA
+        ====================================================== -->
+
+        <section class="topic-section">
+
+            <h2 class="topic-title">
+                3. Java Programming
+            </h2>
+
+            <p class="topic-paragraph">
+
+                Java is a high-level, class-based programming language
+                designed to be portable across different platforms.
+                Java programs are compiled into bytecode which can run
+                on the Java Virtual Machine. Java supports object-oriented
+                programming and provides features such as classes,
+                objects, inheritance, interfaces, exception handling
+                and automatic memory management through garbage collection.
+
+            </p>
+
+
+            <div class="question">
+
+                <h3>11. Java is mainly which type of programming language?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q11" value="a">
+                    Object-oriented
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q11" value="b">
+                    Markup
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q11" value="c">
+                    Styling
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q11" value="d">
+                    Query
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>12. What executes Java bytecode?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q12" value="a">
+                    JVM
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q12" value="b">
+                    HTML
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q12" value="c">
+                    CSS
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q12" value="d">
+                    SQL
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>13. Which keyword is used to create a class in Java?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q13" value="a">
+                    class
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q13" value="b">
+                    create
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q13" value="c">
+                    object
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q13" value="d">
+                    define
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>14. Which method is the usual entry point of a Java application?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q14" value="a">
+                    main()
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q14" value="b">
+                    start()
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q14" value="c">
+                    runApp()
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q14" value="d">
+                    execute()
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>15. Which Java feature automatically manages unused memory?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q15" value="a">
+                    Garbage Collection
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q15" value="b">
+                    Manual Linking
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q15" value="c">
+                    CSS Styling
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q15" value="d">
+                    SQL Sorting
+                </label>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             4. PYTHON
+        ====================================================== -->
+
+        <section class="topic-section">
+
+            <h2 class="topic-title">
+                4. Python Programming
+            </h2>
+
+            <p class="topic-paragraph">
+
+                Python is a high-level, general-purpose programming language
+                known for its readable syntax and wide range of applications.
+                It is used in web development, data science, automation,
+                artificial intelligence and software development. Python
+                supports object-oriented, procedural and functional
+                programming styles. It provides built-in data structures
+                such as lists, tuples, dictionaries and sets.
+
+            </p>
+
+
+            <div class="question">
+
+                <h3>16. Python is known for what?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q16" value="a">
+                    Readable syntax
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q16" value="b">
+                    Only database queries
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q16" value="c">
+                    Only HTML design
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q16" value="d">
+                    Only operating systems
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>17. Which symbol starts a comment in Python?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q17" value="a">
+                    #
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q17" value="b">
+                    //
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q17" value="c">
+                    &lt;!--
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q17" value="d">
+                    **
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>18. Which Python data type stores key-value pairs?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q18" value="a">
+                    Dictionary
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q18" value="b">
+                    List
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q18" value="c">
+                    Tuple
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q18" value="d">
+                    String
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>19. Which function displays output in Python?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q19" value="a">
+                    print()
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q19" value="b">
+                    echo()
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q19" value="c">
+                    printf()
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q19" value="d">
+                    displayText()
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>20. Which collection is mutable in Python?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q20" value="a">
+                    List
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q20" value="b">
+                    Tuple
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q20" value="c">
+                    String
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q20" value="d">
+                    Integer
+                </label>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             5. JAVASCRIPT
+        ====================================================== -->
+
+        <section class="topic-section">
+
+            <h2 class="topic-title">
+                5. JavaScript
+            </h2>
+
+            <p class="topic-paragraph">
+
+                JavaScript is a programming language commonly used to add
+                interactivity and dynamic behavior to websites. It can
+                manipulate HTML elements through the Document Object Model,
+                respond to user events and communicate with web servers.
+                JavaScript is widely used in frontend development and is
+                also used on servers through environments such as Node.js.
+
+            </p>
+
+
+            <div class="question">
+
+                <h3>21. JavaScript is mainly used to add what to websites?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q21" value="a">
+                    Interactivity
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q21" value="b">
+                    Database tables only
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q21" value="c">
+                    Hardware drivers only
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q21" value="d">
+                    Printed documents
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>22. Which object represents the HTML document in JavaScript?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q22" value="a">
+                    document
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q22" value="b">
+                    database
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q22" value="c">
+                    server
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q22" value="d">
+                    browserHTML
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>23. Which keyword can declare a block-scoped variable in JavaScript?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q23" value="a">
+                    let
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q23" value="b">
+                    define
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q23" value="c">
+                    variable
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q23" value="d">
+                    declare
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>24. Which method writes a message to the browser console?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q24" value="a">
+                    console.log()
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q24" value="b">
+                    print.console()
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q24" value="c">
+                    browser.write()
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q24" value="d">
+                    log.browser()
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>25. Which file extension is commonly used for JavaScript files?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q25" value="a">
+                    .js
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q25" value="b">
+                    .java
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q25" value="c">
+                    .py
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q25" value="d">
+                    .css
+                </label>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             6. PHP
+        ====================================================== -->
+
+        <section class="topic-section">
+
+            <h2 class="topic-title">
+                6. PHP
+            </h2>
+
+            <p class="topic-paragraph">
+
+                PHP is a server-side scripting language commonly used for
+                web development. PHP code can be embedded into HTML and
+                processed on a web server to generate dynamic web pages.
+                It supports variables, functions, arrays, conditional
+                statements and database connectivity. PHP has been widely
+                used for server-side web applications and content management
+                systems.
+
+            </p>
+
+
+            <div class="question">
+
+                <h3>26. PHP is mainly used for which type of development?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q26" value="a">
+                    Server-side web development
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q26" value="b">
+                    CSS-only design
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q26" value="c">
+                    Image editing only
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q26" value="d">
+                    Hardware assembly
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>27. Which symbol commonly starts a PHP variable?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q27" value="a">
+                    $
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q27" value="b">
+                    #
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q27" value="c">
+                    @
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q27" value="d">
+                    %
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>28. PHP code is generally processed on which side?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q28" value="a">
+                    Server
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q28" value="b">
+                    Printer
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q28" value="c">
+                    Keyboard
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q28" value="d">
+                    Monitor
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>29. Which file extension is commonly associated with PHP?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q29" value="a">
+                    .php
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q29" value="b">
+                    .htmlx
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q29" value="c">
+                    .ph
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q29" value="d">
+                    .web
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>30. PHP can be used to communicate with what?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q30" value="a">
+                    Databases
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q30" value="b">
+                    CSS selectors only
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q30" value="c">
+                    HTML comments only
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q30" value="d">
+                    Screen pixels only
+                </label>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             7. C#
+        ====================================================== -->
+
+        <section class="topic-section">
+
+            <h2 class="topic-title">
+                7. C# Programming
+            </h2>
+
+            <p class="topic-paragraph">
+
+                C# is a modern, general-purpose programming language
+                developed by Microsoft. It is commonly used with the
+                .NET platform for desktop, web, cloud and application
+                development. C# supports object-oriented programming and
+                provides features such as classes, interfaces, properties,
+                exception handling and asynchronous programming.
+
+            </p>
+
+
+            <div class="question">
+
+                <h3>31. C# was developed by which company?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q31" value="a">
+                    Microsoft
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q31" value="b">
+                    Netscape
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q31" value="c">
+                    Bell Labs
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q31" value="d">
+                    Sun Microsystems
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>32. C# is commonly associated with which platform?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q32" value="a">
+                    .NET
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q32" value="b">
+                    JVM only
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q32" value="c">
+                    WordPress only
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q32" value="d">
+                    Apache only
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>33. Which concept is supported by C#?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q33" value="a">
+                    Object-oriented programming
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q33" value="b">
+                    HTML markup only
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q33" value="c">
+                    CSS styling only
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q33" value="d">
+                    SQL syntax only
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>34. Which keyword can define a class in C#?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q34" value="a">
+                    class
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q34" value="b">
+                    create
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q34" value="c">
+                    structureClass
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q34" value="d">
+                    objectType
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>35. Which feature is used to handle exceptions in C#?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q35" value="a">
+                    try-catch
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q35" value="b">
+                    if-only
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q35" value="c">
+                    switch-loop
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q35" value="d">
+                    html-catch
+                </label>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             8. HTML & CSS
+        ====================================================== -->
+
+        <section class="topic-section">
+
+            <h2 class="topic-title">
+                8. HTML & CSS / Website
+            </h2>
+
+            <p class="topic-paragraph">
+
+                HTML is the standard markup language used to structure
+                web pages. It provides elements such as headings, paragraphs,
+                links, images, forms and tables. CSS is used to style HTML
+                elements by controlling colors, fonts, spacing, layouts and
+                responsive design. Together, HTML and CSS form the basic
+                structure and visual presentation of modern websites.
+
+            </p>
+
+
+            <div class="question">
+
+                <h3>36. What does HTML mainly provide?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q36" value="a">
+                    Structure of web pages
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q36" value="b">
+                    Database storage
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q36" value="c">
+                    Server hardware
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q36" value="d">
+                    Operating system drivers
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>37. What is CSS mainly used for?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q37" value="a">
+                    Styling web pages
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q37" value="b">
+                    Creating databases
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q37" value="c">
+                    Compiling Java
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q37" value="d">
+                    Managing CPUs
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>38. Which HTML tag creates a paragraph?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q38" value="a">
+                    &lt;p&gt;
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q38" value="b">
+                    &lt;h1&gt;
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q38" value="c">
+                    &lt;img&gt;
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q38" value="d">
+                    &lt;table&gt;
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>39. Which CSS property changes text color?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q39" value="a">
+                    color
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q39" value="b">
+                    text-size
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q39" value="c">
+                    font-coloring
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q39" value="d">
+                    background-text
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>40. Which HTML element is commonly used to create a hyperlink?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q40" value="a">
+                    &lt;a&gt;
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q40" value="b">
+                    &lt;linktext&gt;
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q40" value="c">
+                    &lt;href&gt;
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q40" value="d">
+                    &lt;url&gt;
+                </label>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             9. SQL & DATABASE
+        ====================================================== -->
+
+        <section class="topic-section">
+
+            <h2 class="topic-title">
+                9. SQL & Database
+            </h2>
+
+            <p class="topic-paragraph">
+
+                A database is used to store and organize information so
+                that it can be efficiently accessed and managed. SQL,
+                or Structured Query Language, is widely used to work with
+                relational databases. SQL provides commands for creating,
+                reading, updating and deleting data. Common commands include
+                SELECT, INSERT, UPDATE and DELETE. Database systems help
+                applications maintain structured and persistent information.
+
+            </p>
+
+
+            <div class="question">
+
+                <h3>41. What is SQL mainly used for?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q41" value="a">
+                    Managing relational database data
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q41" value="b">
+                    Styling web pages
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q41" value="c">
+                    Creating images
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q41" value="d">
+                    Designing keyboards
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>42. Which SQL command retrieves data?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q42" value="a">
+                    SELECT
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q42" value="b">
+                    REMOVE
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q42" value="c">
+                    DISPLAYALL
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q42" value="d">
+                    READTABLE
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>43. Which SQL command adds new records?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q43" value="a">
+                    INSERT
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q43" value="b">
+                    ADDROWONLY
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q43" value="c">
+                    CREATEVALUE
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q43" value="d">
+                    APPENDSQL
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>44. Which SQL command changes existing data?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q44" value="a">
+                    UPDATE
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q44" value="b">
+                    CHANGEALL
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q44" value="c">
+                    MODIFYTABLEONLY
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q44" value="d">
+                    EDITSQL
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>45. Which SQL command removes records?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q45" value="a">
+                    DELETE
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q45" value="b">
+                    REMOVEALLSQL
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q45" value="c">
+                    CLEARROW
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q45" value="d">
+                    ERASEDATA
+                </label>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================================
+             10. FLASK
+        ====================================================== -->
+
+        <section class="topic-section">
+
+            <h2 class="topic-title">
+                10. Flask Web Framework
+            </h2>
+
+            <p class="topic-paragraph">
+
+                Flask is a lightweight Python web framework used for
+                developing web applications. It provides routing,
+                request handling, template rendering and support for
+                building web APIs. Flask applications commonly use
+                Python functions as routes and can render HTML templates
+                using Jinja. Flask can also communicate with databases
+                and other services, making it suitable for small and
+                medium-sized web projects.
+
+            </p>
+
+
+            <div class="question">
+
+                <h3>46. Flask is a framework for which programming language?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q46" value="a">
+                    Python
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q46" value="b">
+                    Java
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q46" value="c">
+                    C++
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q46" value="d">
+                    PHP
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>47. Which decorator is commonly used to define a Flask route?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q47" value="a">
+                    @app.route
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q47" value="b">
+                    @flask.page
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q47" value="c">
+                    @web.routePage
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q47" value="d">
+                    @python.url
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>48. Which function renders an HTML template in Flask?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q48" value="a">
+                    render_template()
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q48" value="b">
+                    show_html()
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q48" value="c">
+                    open_template()
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q48" value="d">
+                    display_page()
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>49. Which template engine is commonly used by Flask?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q49" value="a">
+                    Jinja
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q49" value="b">
+                    React
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q49" value="c">
+                    Angular
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q49" value="d">
+                    Bootstrap
+                </label>
+
+            </div>
+
+
+            <div class="question">
+
+                <h3>50. Which Flask feature maps a URL to a Python function?</h3>
+
+                <label class="option">
+                    <input type="radio" name="q50" value="a">
+                    Routing
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q50" value="b">
+                    Styling
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q50" value="c">
+                    Compilation
+                </label>
+
+                <label class="option">
+                    <input type="radio" name="q50" value="d">
+                    Encryption
+                </label>
+
+            </div>
+
+        </section>
+
+
+        <!-- =========================
+             SUBMIT
+        ========================= -->
+
+        <div class="submit-box">
+
+            <button
+                type="button"
+                class="submit-btn"
+                onclick="checkQuiz()">
+
+                🎯 Submit Quiz
+
+            </button>
+
+        </div>
+
+    </form>
+
+
+    <!-- =========================
+         RESULT
+    ========================= -->
+
+    <div
+        class="result-box"
+        id="resultBox">
+
+        <h2>
+            🎯 Quiz Result
+        </h2>
+
+        <div
+            class="score"
+            id="scoreText">
+        </div>
+
+        <div
+            class="percentage"
+            id="percentageText">
+        </div>
+
+        <div
+            class="result-message"
+            id="resultMessage">
+        </div>
+
+        <div id="wrongAnswers"></div>
+
+    </div>
 
 </div>
 
-</section>
 
-<script src="{{ url_for('static', filename='js/script.js') }}"></script>
+<script>
+
+
+/* =========================
+   CORRECT ANSWERS
+========================= */
+
+const correctAnswers = {
+
+    q1: "b",
+    q2: "a",
+    q3: "b",
+    q4: "a",
+    q5: "a",
+
+    q6: "a",
+    q7: "a",
+    q8: "a",
+    q9: "a",
+    q10: "a",
+
+    q11: "a",
+    q12: "a",
+    q13: "a",
+    q14: "a",
+    q15: "a",
+
+    q16: "a",
+    q17: "a",
+    q18: "a",
+    q19: "a",
+    q20: "a",
+
+    q21: "a",
+    q22: "a",
+    q23: "a",
+    q24: "a",
+    q25: "a",
+
+    q26: "a",
+    q27: "a",
+    q28: "a",
+    q29: "a",
+    q30: "a",
+
+    q31: "a",
+    q32: "a",
+    q33: "a",
+    q34: "a",
+    q35: "a",
+
+    q36: "a",
+    q37: "a",
+    q38: "a",
+    q39: "a",
+    q40: "a",
+
+    q41: "a",
+    q42: "a",
+    q43: "a",
+    q44: "a",
+    q45: "a",
+
+    q46: "a",
+    q47: "a",
+    q48: "a",
+    q49: "a",
+    q50: "a"
+
+};
+
+
+/* =========================
+   QUESTION TEXT
+========================= */
+
+const questionTexts = {
+
+    q1: "Who developed C programming language?",
+    q2: "C is mainly known as which type of language?",
+    q3: "Which header file is commonly used for printf()?",
+    q4: "Which concept provides direct memory access in C?",
+    q5: "Which function is commonly used to read formatted input in C?",
+
+    q6: "Who developed C++?",
+    q7: "Which feature is strongly associated with C++?",
+    q8: "Which library is known as the C++ Standard Template Library?",
+    q9: "Which C++ concept allows one class to acquire properties of another?",
+    q10: "Which symbol is used for single-line comments in C++?",
+
+    q11: "Java is mainly which type of programming language?",
+    q12: "What executes Java bytecode?",
+    q13: "Which keyword is used to create a class in Java?",
+    q14: "Which method is the usual entry point of a Java application?",
+    q15: "Which Java feature automatically manages unused memory?",
+
+    q16: "Python is known for what?",
+    q17: "Which symbol starts a comment in Python?",
+    q18: "Which Python data type stores key-value pairs?",
+    q19: "Which function displays output in Python?",
+    q20: "Which collection is mutable in Python?",
+
+    q21: "JavaScript is mainly used to add what to websites?",
+    q22: "Which object represents the HTML document in JavaScript?",
+    q23: "Which keyword can declare a block-scoped variable in JavaScript?",
+    q24: "Which method writes a message to the browser console?",
+    q25: "Which file extension is commonly used for JavaScript files?",
+
+    q26: "PHP is mainly used for which type of development?",
+    q27: "Which symbol commonly starts a PHP variable?",
+    q28: "PHP code is generally processed on which side?",
+    q29: "Which file extension is commonly associated with PHP?",
+    q30: "PHP can be used to communicate with what?",
+
+    q31: "C# was developed by which company?",
+    q32: "C# is commonly associated with which platform?",
+    q33: "Which concept is supported by C#?",
+    q34: "Which keyword can define a class in C#?",
+    q35: "Which feature is used to handle exceptions in C#?",
+
+    q36: "What does HTML mainly provide?",
+    q37: "What is CSS mainly used for?",
+    q38: "Which HTML tag creates a paragraph?",
+    q39: "Which CSS property changes text color?",
+    q40: "Which HTML element is commonly used to create a hyperlink?",
+
+    q41: "What is SQL mainly used for?",
+    q42: "Which SQL command retrieves data?",
+    q43: "Which SQL command adds new records?",
+    q44: "Which SQL command changes existing data?",
+    q45: "Which SQL command removes records?",
+
+    q46: "Flask is a framework for which programming language?",
+    q47: "Which decorator is commonly used to define a Flask route?",
+    q48: "Which function renders an HTML template in Flask?",
+    q49: "Which template engine is commonly used by Flask?",
+    q50: "Which Flask feature maps a URL to a Python function?"
+
+};
+
+
+/* =========================
+   CORRECT ANSWER TEXT
+========================= */
+
+const correctTexts = {
+
+    q1: "Dennis Ritchie",
+    q2: "Procedural",
+    q3: "stdio.h",
+    q4: "Pointers",
+    q5: "scanf()",
+
+    q6: "Bjarne Stroustrup",
+    q7: "Classes and Objects",
+    q8: "STL",
+    q9: "Inheritance",
+    q10: "//",
+
+    q11: "Object-oriented",
+    q12: "JVM",
+    q13: "class",
+    q14: "main()",
+    q15: "Garbage Collection",
+
+    q16: "Readable syntax",
+    q17: "#",
+    q18: "Dictionary",
+    q19: "print()",
+    q20: "List",
+
+    q21: "Interactivity",
+    q22: "document",
+    q23: "let",
+    q24: "console.log()",
+    q25: ".js",
+
+    q26: "Server-side web development",
+    q27: "$",
+    q28: "Server",
+    q29: ".php",
+    q30: "Databases",
+
+    q31: "Microsoft",
+    q32: ".NET",
+    q33: "Object-oriented programming",
+    q34: "class",
+    q35: "try-catch",
+
+    q36: "Structure of web pages",
+    q37: "Styling web pages",
+    q38: "<p>",
+    q39: "color",
+    q40: "<a>",
+
+    q41: "Managing relational database data",
+    q42: "SELECT",
+    q43: "INSERT",
+    q44: "UPDATE",
+    q45: "DELETE",
+
+    q46: "Python",
+    q47: "@app.route",
+    q48: "render_template()",
+    q49: "Jinja",
+    q50: "Routing"
+
+};
+
+
+/* =========================
+   CHECK QUIZ
+========================= */
+
+function checkQuiz() {
+
+    let score = 0;
+
+    let total = 50;
+
+    let wrongAnswersHTML = "";
+
+    let unansweredCount = 0;
+
+
+    for (let i = 1; i <= total; i++) {
+
+        const questionName = "q" + i;
+
+        const selected =
+            document.querySelector(
+                'input[name="' + questionName + '"]:checked'
+            );
+
+
+        /* UNANSWERED */
+
+        if (!selected) {
+
+            unansweredCount++;
+
+            wrongAnswersHTML += `
+
+                <div class="unanswered">
+
+                    <strong>
+                        Question ${i}
+                    </strong>
+
+                    <p>
+                        ${questionTexts[questionName]}
+                    </p>
+
+                    <p>
+                        <strong>Your Answer:</strong>
+                        Not Answered
+                    </p>
+
+                    <p class="correct-answer">
+                        Correct Answer:
+                        ${correctTexts[questionName]}
+                    </p>
+
+                </div>
+
+            `;
+
+            continue;
+
+        }
+
+
+        /* CORRECT */
+
+        if (
+            selected.value ===
+            correctAnswers[questionName]
+        ) {
+
+            score++;
+
+        }
+
+
+        /* WRONG */
+
+        else {
+
+            wrongAnswersHTML += `
+
+                <div class="wrong-answer">
+
+                    <strong>
+                        Question ${i}
+                    </strong>
+
+                    <p>
+                        ${questionTexts[questionName]}
+                    </p>
+
+                    <p>
+                        <strong>Your Answer:</strong>
+                        ${selected.parentElement.innerText.trim()}
+                    </p>
+
+                    <p class="correct-answer">
+                        Correct Answer:
+                        ${correctTexts[questionName]}
+                    </p>
+
+                </div>
+
+            `;
+
+        }
+
+    }
+
+
+    /* =========================
+       PERCENTAGE
+    ========================= */
+
+    const percentage =
+        ((score / total) * 100).toFixed(2);
+
+
+    /* =========================
+       RESULT TEXT
+    ========================= */
+
+    document.getElementById(
+        "scoreText"
+    ).innerHTML =
+        `Score: ${score} / ${total}`;
+
+
+    document.getElementById(
+        "percentageText"
+    ).innerHTML =
+        `Percentage: ${percentage}%`;
+
+
+    let message = "";
+
+    if (percentage >= 80) {
+
+        message =
+            "🎉 Excellent! Keep up the great work.";
+
+    }
+
+    else if (percentage >= 60) {
+
+        message =
+            "👍 Good job! Keep practicing.";
+
+    }
+
+    else if (percentage >= 40) {
+
+        message =
+            "📖 Good effort. More practice will help.";
+
+    }
+
+    else {
+
+        message =
+            "💪 Keep learning and try the quiz again.";
+
+    }
+
+
+    document.getElementById(
+        "resultMessage"
+    ).innerHTML = message;
+
+
+    /* =========================
+       WRONG ANSWERS
+    ========================= */
+
+    if (wrongAnswersHTML === "") {
+
+        document.getElementById(
+            "wrongAnswers"
+        ).innerHTML = `
+
+            <div class="correct-answer"
+                 style="text-align:center;font-size:18px;">
+
+                🎉 All 50 answers are correct!
+
+            </div>
+
+        `;
+
+    }
+
+    else {
+
+        document.getElementById(
+            "wrongAnswers"
+        ).innerHTML = `
+
+            <h3>
+                ❌ Wrong / Unanswered Questions
+            </h3>
+
+            ${wrongAnswersHTML}
+
+        `;
+
+    }
+
+
+    /* =========================
+       SHOW RESULT
+    ========================= */
+
+    const resultBox =
+        document.getElementById(
+            "resultBox"
+        );
+
+    resultBox.style.display = "block";
+
+
+    /* =========================
+       SAVE RESULT TO FLASK
+    ========================= */
+
+    fetch("/save_quiz", {
+
+        method: "POST",
+
+        headers: {
+            "Content-Type":
+                "application/x-www-form-urlencoded"
+        },
+
+        body:
+            `score=${score}&total=${total}&percentage=${percentage}`
+
+    })
+
+    .then(response => response.json())
+
+    .then(data => {
+
+        console.log(
+            "Quiz result saved:",
+            data
+        );
+
+    })
+
+    .catch(error => {
+
+        console.log(
+            "Quiz save error:",
+            error
+        );
+
+    });
+
+
+    /* =========================
+       SCROLL TO RESULT
+    ========================= */
+
+    resultBox.scrollIntoView({
+        behavior: "smooth"
+    });
+
+}
+
+
+/* =========================
+   DARK MODE
+========================= */
+
+function toggleDarkMode() {
+
+    document.body.classList.toggle(
+        "dark-mode"
+    );
+
+
+    const button =
+        document.getElementById(
+            "darkBtn"
+        );
+
+
+    if (
+        document.body.classList.contains(
+            "dark-mode"
+        )
+    ) {
+
+        localStorage.setItem(
+            "theme",
+            "dark"
+        );
+
+        if (button) {
+
+            button.innerHTML =
+                "☀️ Light Mode";
+
+        }
+
+    }
+
+    else {
+
+        localStorage.setItem(
+            "theme",
+            "light"
+        );
+
+        if (button) {
+
+            button.innerHTML =
+                "🌙 Dark Mode";
+
+        }
+
+    }
+
+}
+
+
+/* =========================
+   LOAD DARK MODE
+========================= */
+
+window.addEventListener(
+    "load",
+    function() {
+
+        const theme =
+            localStorage.getItem(
+                "theme"
+            );
+
+
+        const button =
+            document.getElementById(
+                "darkBtn"
+            );
+
+
+        if (theme === "dark") {
+
+            document.body.classList.add(
+                "dark-mode"
+            );
+
+            if (button) {
+
+                button.innerHTML =
+                    "☀️ Light Mode";
+
+            }
+
+        }
+
+    }
+);
+
+
+/* =========================
+   MOBILE MENU
+========================= */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function() {
+
+        const menuToggle =
+            document.getElementById(
+                "menu-toggle"
+            );
+
+        const navLinks =
+            document.querySelector(
+                ".nav-links"
+            );
+
+
+        if (
+            menuToggle &&
+            navLinks
+        ) {
+
+            menuToggle.addEventListener(
+                "click",
+                function() {
+
+                    navLinks.classList.toggle(
+                        "active"
+                    );
+
+                }
+            );
+
+        }
+
+    }
+);
+
+</script>
+
 
 </body>
+
 </html>

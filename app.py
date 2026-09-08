@@ -1,7 +1,3 @@
-# ============================================================
-# AI STUDY ASSISTANT - COMPLETE FLASK APP
-# ============================================================
-
 from flask import (
     Flask,
     render_template,
@@ -677,67 +673,32 @@ def quiz():
 @app.route("/save_quiz", methods=["POST"])
 def save_quiz():
 
-    if not login_required():
-
-        return jsonify({
-            "status": "login required"
-        }), 401
-
-    score = request.form.get(
-        "score"
-    )
-
-    total = request.form.get(
-        "total"
-    )
-
-    percentage = request.form.get(
-        "percentage"
-    )
-
-    if score is None:
-
-        return jsonify({
-            "status": "invalid score"
-        }), 400
-
-    try:
-
-        cursor.execute(
-            """
-            INSERT INTO quiz(
-                user_id,
-                score,
-                total,
-                percentage
-            )
-            VALUES(?,?,?,?)
-            """,
-            (
-                session["user_id"],
-                score,
-                total,
-                percentage
-            )
-        )
-
-        conn.commit()
-
-        return jsonify({
-            "status": "success"
-        })
-
-    except Exception as e:
-
-        conn.rollback()
-
-        print("SAVE QUIZ ERROR:", e)
-
+    if "user_id" not in session:
         return jsonify({
             "status": "error",
-            "message": str(e)
-        }), 500
+            "message": "Login required"
+        }), 401
 
+    score = request.form["score"]
+    total = request.form["total"]
+    percentage = request.form["percentage"]
+
+    cursor.execute("""
+        INSERT INTO quiz
+        (user_id, score, total, percentage)
+        VALUES (?, ?, ?, ?)
+    """, (
+        session["user_id"],
+        score,
+        total,
+        percentage
+    ))
+
+    conn.commit()
+
+    return jsonify({
+        "status": "success"
+    })
 
 # ============================================================
 # AI CHAT PAGE
@@ -1028,7 +989,6 @@ def delete_chat(id):
         "/chat_history"
     )
 
-
 # ============================================================
 # PLANNER
 # ============================================================
@@ -1036,81 +996,94 @@ def delete_chat(id):
 @app.route("/planner")
 def planner():
 
-    if "user_id" not in session:
+    if not login_required():
         return redirect("/login")
 
-    cursor.execute("""
-        SELECT id, task, due_date
-        FROM planner
-        WHERE user_id=?
-        ORDER BY due_date ASC
-    """, (session["user_id"],))
+    try:
 
-    tasks = cursor.fetchall()
+        cursor.execute("""
+            SELECT id, task, due_date, status
+            FROM planner
+            WHERE user_id=?
+            ORDER BY due_date ASC, id DESC
+        """, (session["user_id"],))
+
+        tasks = cursor.fetchall()
+
+    except Exception as e:
+
+        print("PLANNER LOAD ERROR:", e)
+
+        tasks = []
 
     return render_template(
         "planner.html",
         tasks=tasks
     )
 
+
 # ============================================================
-# ADD TASK
+# ADD STUDY TASK
 # ============================================================
 
 @app.route("/add_task", methods=["POST"])
 def add_task():
 
     if not login_required():
-
         return redirect("/login")
 
-    task = request.form.get(
-        "task",
-        ""
-    ).strip()
+    task = request.form.get("task", "").strip()
 
     due_date = request.form.get(
         "due_date",
         ""
     ).strip()
 
+
+    # Check subject/task
+
     if not task:
 
         flash(
-            "Please enter task.",
+            "Please enter subject or task.",
             "error"
         )
 
         return redirect("/planner")
+
+
+    # Check date
 
     if not due_date:
 
         flash(
-            "Please select due date.",
+            "Please select study date.",
             "error"
         )
 
         return redirect("/planner")
 
+
     try:
 
-        cursor.execute(
-            """
-            INSERT INTO planner(
-                user_id,
-                task,
-                due_date
-            )
-            VALUES(?,?,?)
-            """,
-            (
-                session["user_id"],
-                task,
-                due_date
-            )
-        )
+        cursor.execute("""
+            INSERT INTO planner
+            (user_id, task, due_date, status)
+            VALUES (?, ?, ?, ?)
+        """, (
+            session["user_id"],
+            task,
+            due_date,
+            "Pending"
+        ))
 
         conn.commit()
+
+        print(
+            "TASK SAVED:",
+            task,
+            due_date
+        )
 
         flash(
             "Study task added successfully!",
@@ -1126,6 +1099,110 @@ def add_task():
             e
         )
 
+        flash(
+            "Task could not be added.",
+            "error"
+        )
+
+
+    return redirect("/planner")
+
+
+# ============================================================
+# COMPLETE / PENDING TASK
+# ============================================================
+
+@app.route("/toggle_task/<int:id>")
+def toggle_task(id):
+
+    if not login_required():
+        return redirect("/login")
+
+
+    try:
+
+        # Get current status
+
+        cursor.execute("""
+            SELECT status
+            FROM planner
+            WHERE id=? AND user_id=?
+        """, (
+            id,
+            session["user_id"]
+        ))
+
+        task = cursor.fetchone()
+
+
+        if not task:
+
+            flash(
+                "Task not found.",
+                "error"
+            )
+
+            return redirect("/planner")
+
+
+        current_status = task[0]
+
+
+        # Change status
+
+        if current_status == "Pending":
+
+            new_status = "Completed"
+
+        else:
+
+            new_status = "Pending"
+
+
+        cursor.execute("""
+            UPDATE planner
+            SET status=?
+            WHERE id=? AND user_id=?
+        """, (
+            new_status,
+            id,
+            session["user_id"]
+        ))
+
+
+        conn.commit()
+
+
+        if new_status == "Completed":
+
+            flash(
+                "Task marked as Completed! 🎉",
+                "success"
+            )
+
+        else:
+
+            flash(
+                "Task moved back to Pending.",
+                "success"
+            )
+
+
+    except Exception as e:
+
+        conn.rollback()
+
+        print(
+            "TOGGLE TASK ERROR:",
+            e
+        )
+
+        flash(
+            "Could not update task.",
+            "error"
+        )
+
+
     return redirect("/planner")
 
 
@@ -1137,24 +1214,27 @@ def add_task():
 def delete_task(id):
 
     if not login_required():
-
         return redirect("/login")
+
 
     try:
 
-        cursor.execute(
-            """
+        cursor.execute("""
             DELETE FROM planner
-            WHERE id=?
-            AND user_id=?
-            """,
-            (
-                id,
-                session["user_id"]
-            )
-        )
+            WHERE id=? AND user_id=?
+        """, (
+            id,
+            session["user_id"]
+        ))
 
         conn.commit()
+
+
+        flash(
+            "Study task deleted successfully.",
+            "success"
+        )
+
 
     except Exception as e:
 
@@ -1165,7 +1245,14 @@ def delete_task(id):
             e
         )
 
+        flash(
+            "Could not delete task.",
+            "error"
+        )
+
+
     return redirect("/planner")
+
 
 
 # ============================================================

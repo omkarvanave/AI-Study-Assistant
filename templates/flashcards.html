@@ -1,59 +1,461 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-<title>Flashcards</title>
+<title>Flashcards | AI Study Assistant</title>
 
-<link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet">
+
+
+<style>
+
+/* =====================================
+   FLASHCARD CONTAINER
+===================================== */
+
+.flashcards-container {
+
+    width: 90%;
+    max-width: 1100px;
+
+    margin: 40px auto;
+
+    padding-bottom: 50px;
+
+}
+
+
+.flashcards-container h1 {
+
+    text-align: center;
+
+    margin-bottom: 10px;
+
+}
+
+
+.flashcards-container > p {
+
+    text-align: center;
+
+    margin-bottom: 30px;
+
+}
+
+
+/* =====================================
+   ADD FORM
+===================================== */
+
+.flashcard-form {
+
+    max-width: 600px;
+
+    margin: auto;
+
+    padding: 25px;
+
+    border-radius: 15px;
+
+    background: #f5f5f5;
+
+}
+
+
+.flashcard-form input,
+.flashcard-form textarea {
+
+    width: 100%;
+
+    box-sizing: border-box;
+
+    padding: 12px;
+
+    margin-bottom: 15px;
+
+    border: 1px solid #ccc;
+
+    border-radius: 8px;
+
+    font-family: Poppins, sans-serif;
+
+}
+
+
+.flashcard-form textarea {
+
+    min-height: 100px;
+
+    resize: vertical;
+
+}
+
+
+.flashcard-form button {
+
+    width: 100%;
+
+    padding: 12px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    font-weight: 600;
+
+}
+
+
+/* =====================================
+   FLASHCARD LIST
+===================================== */
+
+.fc-list {
+
+    display: grid;
+
+    grid-template-columns:
+        repeat(auto-fit, minmax(280px, 1fr));
+
+    gap: 25px;
+
+    margin-top: 35px;
+
+}
+
+
+/* =====================================
+   OUTER CARD
+===================================== */
+
+.fc-card {
+
+    width: 100%;
+
+    height: 260px;
+
+    perspective: 1000px;
+
+}
+
+
+/* =====================================
+   INNER CARD
+===================================== */
+
+.fc-inner {
+
+    position: relative;
+
+    width: 100%;
+
+    height: 100%;
+
+    transition:
+        transform 0.7s ease;
+
+    transform-style: preserve-3d;
+
+}
+
+
+/* =====================================
+   ROTATE CARD
+===================================== */
+
+.fc-card.flipped .fc-inner {
+
+    transform: rotateY(180deg);
+
+}
+
+
+/* =====================================
+   FRONT + BACK
+===================================== */
+
+.fc-front,
+.fc-back {
+
+    position: absolute;
+
+    top: 0;
+    left: 0;
+
+    width: 100%;
+    height: 100%;
+
+    box-sizing: border-box;
+
+    border-radius: 18px;
+
+    padding: 25px;
+
+    display: flex;
+
+    flex-direction: column;
+
+    justify-content: center;
+
+    align-items: center;
+
+    text-align: center;
+
+    backface-visibility: hidden;
+
+    -webkit-backface-visibility: hidden;
+
+}
+
+
+/* =====================================
+   FRONT
+===================================== */
+
+.fc-front {
+
+    background: #222;
+
+    color: white;
+
+}
+
+
+/* =====================================
+   BACK
+===================================== */
+
+.fc-back {
+
+    background: #222;
+
+    color: white;
+
+    transform: rotateY(180deg);
+
+}
+
+
+.fc-front h3,
+.fc-back h3 {
+
+    margin-bottom: 20px;
+
+    word-break: break-word;
+
+}
+
+
+.fc-back p {
+
+    color: orange;
+
+    font-size: 17px;
+
+    line-height: 1.6;
+
+    white-space: pre-wrap;
+
+    word-break: break-word;
+
+    max-height: 100px;
+
+    overflow-y: auto;
+
+}
+
+
+/* =====================================
+   BUTTONS
+===================================== */
+
+.fc-show-btn {
+
+    padding: 10px 18px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    background: aqua;
+
+    color: #111;
+
+    font-weight: 600;
+
+}
+
+
+.fc-back-btn {
+
+    padding: 9px 18px;
+
+    border: none;
+
+    border-radius: 8px;
+
+    cursor: pointer;
+
+    background: white;
+
+    color: #111;
+
+    font-weight: 600;
+
+    margin-top: 10px;
+
+}
+
+
+.fc-delete-btn {
+
+    margin-top: 15px;
+
+    padding: 8px 15px;
+
+    border-radius: 7px;
+
+    background: red;
+
+    color: white;
+
+    text-decoration: none;
+
+    font-size: 13px;
+
+}
+
+
+/* =====================================
+   NO CARDS
+===================================== */
+
+.fc-empty {
+
+    grid-column: 1 / -1;
+
+    background: #222;
+
+    color: white;
+
+    padding: 40px;
+
+    border-radius: 15px;
+
+    text-align: center;
+
+}
+
+
+/* =====================================
+   MOBILE
+===================================== */
+
+@media (max-width: 600px) {
+
+    .flashcards-container {
+
+        width: 94%;
+
+    }
+
+    .fc-card {
+
+        height: 240px;
+
+    }
+
+}
+
+</style>
 
 </head>
 
+
 <body>
 
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- =====================================
+     HEADER
+===================================== -->
 
 <header class="dashboard-header">
 
     <h2>🎓 AI Study Assistant</h2>
 
+
     <nav class="navbar">
 
-        <div class="menu-toggle" id="menu-toggle">
+        <div class="menu-toggle"
+             id="menu-toggle">
+
             ☰
+
         </div>
+
 
         <ul class="nav-links">
 
             <li>
-                <a href="/dashboard">🏠 Dashboard</a>
+                <a href="/dashboard">
+                    🏠 Dashboard
+                </a>
             </li>
 
             <li>
-                <a href="/chat">🤖 AI Chat</a>
+                <a href="/chat">
+                    🤖 AI Chat
+                </a>
             </li>
 
             <li>
-                <a href="/notes">📝 Notes</a>
+                <a href="/notes">
+                    📝 Notes
+                </a>
             </li>
 
             <li>
-                <a href="/flashcards">🧠 Flashcards</a>
+                <a href="/flashcards">
+                    🧠 Flashcards
+                </a>
             </li>
 
             <li>
-                <a href="/quiz">❓ Quiz</a>
+                <a href="/quiz">
+                    ❓ Quiz
+                </a>
             </li>
 
             <li>
-                <a href="/planner">📅 Planner</a>
+                <a href="/planner">
+                    📅 Planner
+                </a>
             </li>
 
-            <button onclick="toggleDarkMode()" id="darkBtn">
-                🌙 Dark Mode
-            </button>
+            <li>
+
+                <button
+                    type="button"
+                    onclick="toggleDarkMode()"
+                    id="darkBtn">
+
+                    🌙 Dark Mode
+
+                </button>
+
+            </li>
 
         </ul>
 
@@ -62,12 +464,34 @@
 </header>
 
 
+
+<!-- =====================================
+     FLASHCARDS
+===================================== -->
+
 <div class="flashcards-container">
 
-    <h1>🧠 Study Flashcards</h1>
+
+    <h1>
+        🧠 Study Flashcards
+    </h1>
 
 
-    <form action="/add_flashcard" method="POST" class="flashcard-form">
+    <p>
+        Create and revise your study flashcards.
+    </p>
+
+
+
+    <!-- =================================
+         ADD FLASHCARD
+    ================================== -->
+
+    <form
+        action="/add_flashcard"
+        method="POST"
+        class="flashcard-form">
+
 
         <input
             type="text"
@@ -75,104 +499,334 @@
             placeholder="Enter Question"
             required>
 
+
         <textarea
             name="answer"
             placeholder="Enter Answer"
             required></textarea>
 
+
         <button type="submit">
+
             ➕ Save Flashcard
+
         </button>
 
     </form>
 
 
-    <div class="flashcard-list">
 
-        {% for card in cards %}
+    <!-- =================================
+         SAVED CARDS
+    ================================== -->
 
-        <div class="flashcard">
+    <div class="fc-list">
 
-            <div class="card-inner">
 
-                <!-- QUESTION -->
-                <div class="card-front">
+        {% if cards %}
 
-                    <h3>{{ card[2] }}</h3>
 
-                    <button
-                        type="button"
-                        class="show-btn"
-                        onclick="showAnswer(this)">
+            {% for card in cards %}
 
-                        Show Answer
+            <!--
 
-                    </button>
+                card[0] = ID
+                card[1] = QUESTION
+                card[2] = ANSWER
+
+            -->
+
+
+            <div class="fc-card">
+
+
+                <div class="fc-inner">
+
+
+                    <!-- ======================
+                         FRONT
+                    ======================= -->
+
+                    <div class="fc-front">
+
+
+                        <h3>
+
+                            📚 {{ card[1] }}
+
+                        </h3>
+
+
+                        <button
+                            type="button"
+                            class="fc-show-btn"
+                            onclick="flipToAnswer(this)">
+
+                            👁 Show Answer
+
+                        </button>
+
+
+                    </div>
+
+
+
+                    <!-- ======================
+                         BACK
+                    ======================= -->
+
+                    <div class="fc-back">
+
+
+                        <h3>
+
+                            💡 Answer
+
+                        </h3>
+
+
+                        <p>
+
+                            {{ card[2] }}
+
+                        </p>
+
+
+                        <button
+                            type="button"
+                            class="fc-back-btn"
+                            onclick="flipToQuestion(this)">
+
+                            ↩ Back
+
+                        </button>
+
+
+                        <a
+                            href="/delete_flashcard/{{ card[0] }}"
+                            class="fc-delete-btn"
+                            onclick="return confirm('Are you sure you want to delete this flashcard?')">
+
+                            🗑 Delete
+
+                        </a>
+
+
+                    </div>
+
 
                 </div>
 
-
-                <!-- ANSWER -->
-                <div class="card-back">
-
-                    <h3>Answer</h3>
-
-                    <p>{{ card[3] }}</p>
-
-                    <button
-                        type="button"
-                        class="show-btn"
-                        onclick="showQuestion(this)">
-
-                        Back
-
-                    </button>
-
-                    <br>
-                    <br>
-
-                    <a
-                        href="/delete_flashcard/{{ card[0] }}"
-                        class="delete-btn">
-
-                        Delete
-
-                    </a>
-
-                </div>
 
             </div>
 
-        </div>
 
-        {% endfor %}
+            {% endfor %}
+
+
+        {% else %}
+
+
+            <div class="fc-empty">
+
+                <h3>
+                    📝 No Flashcards Available
+                </h3>
+
+                <p>
+                    Add your first flashcard above.
+                </p>
+
+            </div>
+
+
+        {% endif %}
+
 
     </div>
+
 
 </div>
 
 
+
+<!-- =====================================
+     JAVASCRIPT
+===================================== -->
+
 <script>
 
-function showAnswer(btn) {
 
-    let flashcard = btn.closest(".flashcard");
+/* =====================================
+   FRONT → BACK
+===================================== */
 
-    flashcard.classList.add("flip");
+function flipToAnswer(button) {
+
+    const card =
+        button.closest(".fc-card");
+
+
+    if (!card) {
+
+        return;
+
+    }
+
+
+    card.classList.add("flipped");
 
 }
 
 
-function showQuestion(btn) {
 
-    let flashcard = btn.closest(".flashcard");
+/* =====================================
+   BACK → FRONT
+===================================== */
 
-    flashcard.classList.remove("flip");
+function flipToQuestion(button) {
+
+    const card =
+        button.closest(".fc-card");
+
+
+    if (!card) {
+
+        return;
+
+    }
+
+
+    card.classList.remove("flipped");
 
 }
+
+
+
+/* =====================================
+   DARK MODE
+===================================== */
+
+function toggleDarkMode() {
+
+    document.body.classList.toggle(
+        "dark-mode"
+    );
+
+
+    const button =
+        document.getElementById("darkBtn");
+
+
+    if (
+        document.body.classList.contains(
+            "dark-mode"
+        )
+    ) {
+
+        localStorage.setItem(
+            "theme",
+            "dark"
+        );
+
+
+        if (button) {
+
+            button.innerHTML =
+                "☀️ Light Mode";
+
+        }
+
+    }
+
+    else {
+
+        localStorage.setItem(
+            "theme",
+            "light"
+        );
+
+
+        if (button) {
+
+            button.innerHTML =
+                "🌙 Dark Mode";
+
+        }
+
+    }
+
+}
+
+
+
+/* =====================================
+   LOAD DARK MODE + MOBILE MENU
+===================================== */
+
+document.addEventListener(
+    "DOMContentLoaded",
+    function() {
+
+
+        const theme =
+            localStorage.getItem("theme");
+
+
+        const button =
+            document.getElementById("darkBtn");
+
+
+        if (theme === "dark") {
+
+            document.body.classList.add(
+                "dark-mode"
+            );
+
+
+            if (button) {
+
+                button.innerHTML =
+                    "☀️ Light Mode";
+
+            }
+
+        }
+
+
+        const menuToggle =
+            document.getElementById("menu-toggle");
+
+
+        const navLinks =
+            document.querySelector(".nav-links");
+
+
+        if (
+            menuToggle &&
+            navLinks
+        ) {
+
+            menuToggle.addEventListener(
+                "click",
+                function() {
+
+                    navLinks.classList.toggle(
+                        "active"
+                    );
+
+                }
+            );
+
+        }
+
+    }
+);
 
 </script>
 
 
 </body>
+
 </html>
+```
