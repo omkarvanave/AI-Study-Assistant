@@ -3,9 +3,7 @@ import sqlite3
 conn = sqlite3.connect("database.db", check_same_thread=False)
 cursor = conn.cursor()
 
-# ==========================
-# Users
-# ==========================
+
 cursor.execute("""
 CREATE TABLE IF NOT EXISTS users(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -15,9 +13,6 @@ CREATE TABLE IF NOT EXISTS users(
 )
 """)
 
-# ==========================
-# Planner
-# ==========================
 cursor.execute("""
 CREATE TABLE IF NOT EXISTS planner(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -26,9 +21,6 @@ CREATE TABLE IF NOT EXISTS planner(
     due_date TEXT
 )
 """)
-# ============================================================
-# PLANNER STATUS MIGRATION
-# ============================================================
 
 try:
     cursor.execute("PRAGMA table_info(planner)")
@@ -50,9 +42,7 @@ try:
 except Exception as e:
     conn.rollback()
     print("❌ PLANNER MIGRATION ERROR:", e)
-# ==========================
-# Notes
-# ==========================
+
 cursor.execute("""
 CREATE TABLE IF NOT EXISTS notes(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -62,9 +52,7 @@ CREATE TABLE IF NOT EXISTS notes(
 )
 """)
 
-# ==========================
-# Quiz
-# ==========================
+
 cursor.execute("""
 CREATE TABLE IF NOT EXISTS quiz(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -75,9 +63,7 @@ CREATE TABLE IF NOT EXISTS quiz(
 )
 """)
 
-# ==========================
-# Flashcards
-# ==========================
+
 cursor.execute("""
 CREATE TABLE IF NOT EXISTS flashcards(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -87,9 +73,7 @@ CREATE TABLE IF NOT EXISTS flashcards(
 )
 """)
 
-# ==========================
-# Chat
-# ==========================
+
 cursor.execute("""
 CREATE TABLE IF NOT EXISTS chat(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
